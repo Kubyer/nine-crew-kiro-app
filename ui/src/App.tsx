@@ -169,11 +169,13 @@ export default function NineCrewControlApp() {
       if (treeRes.ok) {
         const treeJson = (await treeRes.json()) as
           | string[]
-          | { paths?: string[]; entries?: TreeEntry[] }
+          | { paths?: string[]; entries?: TreeEntry[]; nodes?: TreeEntry[] }
         if (Array.isArray(treeJson)) {
           setTreePaths(treeJson)
         } else if (Array.isArray(treeJson.paths)) {
           setTreePaths(treeJson.paths)
+        } else if (Array.isArray(treeJson.nodes)) {
+          setTreePaths(treeJson.nodes.filter((e) => !e.is_dir).map((e) => e.path))
         } else if (Array.isArray(treeJson.entries)) {
           setTreePaths(treeJson.entries.filter((e) => !e.is_dir).map((e) => e.path))
         }
@@ -210,7 +212,18 @@ export default function NineCrewControlApp() {
     ws.onopen = () => setWsConnected(true)
     ws.onclose = () => setWsConnected(false)
     ws.onerror = () => setWsConnected(false)
-    ws.onmessage = () => {
+    ws.onmessage = (event) => {
+      try {
+        const frame = JSON.parse(String(event.data)) as { snapshot?: SnapshotPayload }
+        if (frame.snapshot) {
+          setSnapshot(frame.snapshot)
+          setDaemonError(null)
+          void readNineP(selectedPathRef.current)
+          return
+        }
+      } catch {
+        // Fallback to HTTP snapshot refresh on non-JSON or partial frame
+      }
       void loadSnapshot()
       void readNineP(selectedPathRef.current)
     }
