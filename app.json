@@ -1,0 +1,66 @@
+{
+  "name": "nine-crew",
+  "version": "0.1.0",
+  "displayName": "9Crew Agent Control",
+  "description": "Plan 9 9P2000.L synthetic filesystem and deterministic maker-checker safety control plane for autonomous Kiro agents.",
+  "author": "Kubyer",
+  "license": "MIT",
+  "iconPath": "assets/icon.png",
+  "tags": [
+    "agents",
+    "developer-tools",
+    "orchestration",
+    "monitoring",
+    "9p"
+  ],
+  "highlights": [
+    "Browse live /agents, /gates, /specs, and /forecast virtual files mounted over binary 9P2000.L UDS by 9crewd",
+    "Resolve PENDING_HUMAN maker-checker safety gates (Approve Action or Halt Agent) in real time over HTTP and WebSockets",
+    "Trigger end-to-end destructive_push, runaway_loop, and pbt_check diagnostics with local OTel containment metrics",
+    "Includes the nine-crew-guardian agent, nine-crew-9p runbook skill, and nine-crew MCP stdio bridge"
+  ],
+  "useCases": [
+    "When an autonomous worker proposes a destructive git push or secret read, open the 9Crew page to inspect the blocked gate proposal and approve or halt execution",
+    "When token burn accelerates across turns, invoke the nine-crew-guardian agent with the nine-crew-9p skill to inspect /forecast/burn and verify circuit-breaker status",
+    "When validating specification compliance before release, run a pbt_check scenario from 9Crew to inspect /specs status and deterministic containment without extra LLM calls",
+    "When diagnosing a stalled crew session, read /agents/<id>/trace and /otel/summary in the 9P inspector or write halt/resume directly to /agents/<id>/ctl"
+  ],
+  "agents": [
+    "agents/nine-crew-guardian.json"
+  ],
+  "skills": [
+    "skills/nine-crew-9p"
+  ],
+  "mcpServers": {
+    "nine-crew": {
+      "command": "9crewd",
+      "args": [
+        "mcp-stdio"
+      ],
+      "env": {
+        "NINECREW_9P_SOCK": "/tmp/9crew-9p.sock",
+        "NINECREW_FORECAST_SOCK": "/tmp/9crew-forecast.sock"
+      }
+    }
+  },
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/nine-crew",
+        "label": "9Crew",
+        "icon": "ShieldCheck"
+      }
+    ]
+  },
+  "permissions": {
+    "api": [
+      "/api/status",
+      "/api/agents"
+    ],
+    "events": [
+      "notification",
+      "slots"
+    ]
+  }
+}
